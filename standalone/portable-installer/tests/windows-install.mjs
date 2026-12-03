@@ -12,7 +12,7 @@ assert.equal(process.platform, 'win32');
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Run on a disposable Windows runner');
 const entry = process.argv[2];
 const source = process.env.YOSH_TEST_SOURCE;
-assert.ok(['powershell', 'zip'].includes(entry));
+assert.ok(['powershell', 'pwsh', 'zip'].includes(entry));
 assert.ok(['website', 'candidate'].includes(source));
 const directory = join(process.env.RUNNER_TEMP, 'yosh-installer');
 const archives = readdirSync(directory).filter(name => name.endsWith('.zip'));
@@ -26,7 +26,15 @@ async function runInstall(origin, archiveHash, bootstrapHash) {
   assert.match(archiveHash, /^[a-f0-9]{64}$/);
   assert.match(bootstrapHash, /^[a-f0-9]{64}$/);
   const script = fileURLToPath(new URL('windows-install.ps1', import.meta.url));
-  const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', script, entry, origin, archive, archiveHash, bootstrapHash], { stdio: 'inherit' });
+  const shell = entry === 'pwsh' ? 'pwsh.exe' : 'powershell.exe';
+  const child = spawn(shell, ['-NoProfile', '-NonInteractive', '-File', script, entry, origin, archive, archiveHash, bootstrapHash], {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      CODEX_HOME: join(process.env.RUNNER_TEMP, 'Yosh Codex'),
+      YOSH_PORTABLE_DATA_PARENT: join(process.env.RUNNER_TEMP, 'Yosh Devnet')
+    }
+  });
   const [status] = await once(child, 'close');
   assert.equal(status, 0, 'Windows installation or Codex verification failed');
 }

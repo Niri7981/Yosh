@@ -72,11 +72,17 @@ jobs:
     needs: build
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env:
+      YOSH_TEST_SOURCE: ${{ inputs.source || 'candidate' }}
+      YOSH_TEST_RELEASE: ${{ inputs.release_tag }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-2025, windows-11-arm]
         entry: [zip, powershell]
+        include:
+          - os: windows-2025
+            entry: pwsh
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -88,11 +94,14 @@ jobs:
         with:
           name: windows-installer
           path: ${{ runner.temp }}/yosh-installer
-      - name: Install and verify on a fresh Windows user
+      - name: Verify that the Microsoft Store version of Codex is absent
+        shell: powershell
+        run: if (Get-AppxPackage -Name OpenAI.Codex) { throw 'A clean Windows host is required.' }
+      - name: Install and verify in Windows PowerShell 5.1
+        if: matrix.entry != 'pwsh'
         shell: powershell
         run: node standalone/portable-installer/tests/windows-install.mjs ${{ matrix.entry }}
-        env:
-          YOSH_TEST_SOURCE: ${{ inputs.source || 'candidate' }}
-          YOSH_TEST_RELEASE: ${{ inputs.release_tag }}
-          CODEX_HOME: ${{ runner.temp }}/Yosh Codex
-          YOSH_PORTABLE_DATA_PARENT: ${{ runner.temp }}/Yosh Devnet
+      - name: Install and verify in PowerShell 7
+        if: matrix.entry == 'pwsh'
+        shell: pwsh
+        run: node standalone/portable-installer/tests/windows-install.mjs pwsh

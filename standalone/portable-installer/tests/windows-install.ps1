@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('zip', 'powershell')][string]$Entry,
+    [Parameter(Mandatory)][ValidateSet('zip', 'powershell', 'pwsh')][string]$Entry,
     [Parameter(Mandatory)][string]$Origin,
     [Parameter(Mandatory)][string]$ArchiveName,
     [Parameter(Mandatory)][string]$ArchiveHash,
@@ -8,10 +8,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Use a disposable Windows runner.' }
-if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Windows PowerShell 5.1 expected.' }
+if ($Entry -eq 'pwsh') {
+    if ($PSVersionTable.PSVersion.Major -ne 7) { throw 'PowerShell Core 7 expected.' }
+} elseif ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
+    throw 'Windows PowerShell 5.1 expected.'
+}
 if ((Get-Command codex,yosh -ErrorAction SilentlyContinue) -or
-    (Test-Path -LiteralPath "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin\codex.exe") -or
-    (Get-AppxPackage -Name OpenAI.Codex -ErrorAction SilentlyContinue)) { throw 'A clean Windows host is required.' }
+    (Test-Path -LiteralPath "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin\codex.exe")) { throw 'A clean Windows host is required.' }
 $version = (Get-Content -Raw (Join-Path $PSScriptRoot '../package.json') | ConvertFrom-Json).version
 $bootstrapFile = Join-Path $env:RUNNER_TEMP 'verified-win.ps1'
 Invoke-WebRequest -UseBasicParsing "$Origin/win.ps1" -OutFile $bootstrapFile
