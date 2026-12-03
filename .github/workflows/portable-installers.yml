@@ -89,6 +89,7 @@ jobs:
           name: windows-installer
           path: ${{ runner.temp }}/yosh-installer
       - name: Install and verify on a fresh Windows user
+        shell: powershell
         run: node standalone/portable-installer/tests/windows-install.mjs ${{ matrix.entry }}
         env:
           YOSH_TEST_SOURCE: ${{ inputs.source || 'candidate' }}
