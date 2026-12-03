@@ -1,0 +1,69 @@
+{
+  "packages": {
+    "@solana-program/token@0.9.0": [
+      "token"
+    ],
+    "@solana-program/compute-budget@0.11.0": [
+      "compute-budget"
+    ],
+    "@solana-program/token-2022@0.6.1": [
+      "token-2022"
+    ],
+    "@x402/core@2.25.0": [
+      "x402-license",
+      "x402-notice"
+    ],
+    "@x402/svm@2.25.0": [
+      "x402-license",
+      "x402-notice"
+    ],
+    "bs58@4.0.1": [
+      "bs58"
+    ],
+    "tr46@0.0.3": [
+      "tr46"
+    ],
+    "rpc-websockets@9.3.9": [
+      "lgpl-3.0",
+      "gpl-3.0"
+    ]
+  },
+  "sources": {
+    "token": {
+      "file": "solana-program-apache.txt",
+      "url": "https://raw.githubusercontent.com/solana-program/token/4b648c592f08d080c42dacad765ce6f8e39c8bee/LICENSE"
+    },
+    "compute-budget": {
+      "file": "solana-program-apache.txt",
+      "url": "https://raw.githubusercontent.com/solana-program/compute-budget/1dff7079c5bc549c8190c9d32c0df48e75a16cb4/LICENSE"
+    },
+    "token-2022": {
+      "file": "solana-program-apache.txt",
+      "url": "https://raw.githubusercontent.com/solana-program/token-2022/82b27f08934328081b742da93fc132b0372a3465/LICENSE"
+    },
+    "x402-license": {
+      "file": "x402-license.txt",
+      "url": "https://raw.githubusercontent.com/x402-foundation/x402/c0b465d57feaa53422ab92b835f8e50b32be836d/LICENSE"
+    },
+    "x402-notice": {
+      "file": "x402-notice.txt",
+      "url": "https://raw.githubusercontent.com/x402-foundation/x402/c0b465d57feaa53422ab92b835f8e50b32be836d/NOTICE"
+    },
+    "bs58": {
+      "file": "bs58.txt",
+      "url": "https://raw.githubusercontent.com/cryptocoinjs/bs58/d98ce96470dc5b0a0d10529d92cb9c4a7da3db4a/LICENSE"
+    },
+    "lgpl-3.0": {
+      "file": "lgpl-3.0.txt",
+      "url": "https://www.gnu.org/licenses/lgpl-3.0.txt"
+    },
+    "gpl-3.0": {
+      "file": "gpl-3.0.txt",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.txt"
+    },
+    "tr46": {
+      "file": "tr46.txt",
+      "url": "https://api.github.com/repos/jsdom/tr46/git/blobs/62c0de28a830d3ae3a006c9e1e7df19067e409a7"
+    }
+  }
+}

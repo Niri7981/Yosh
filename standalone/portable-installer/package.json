@@ -1,0 +1,13 @@
+{
+  "name": "yosh-portable-installer",
+  "version": "0.2.23-portable.1",
+  "description": "Install the Yosh portable MCP server for Codex",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "yosh-portable-install": "./bin/install.mjs"
+  },
+  "engines": { "node": ">=24.5.0" },
+  "os": ["darwin", "win32"],
+  "files": ["bin", "dist", "THIRD-PARTY-NOTICES.txt"]
+}
