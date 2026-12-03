@@ -9,7 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output-dir', type=Path, default=root / 'build.noindex/portable-installer')
 out = parser.parse_args().output_dir
 version = json.loads((root / 'standalone/portable-installer/package.json').read_text())['version']
-archive = out / f'yosh-{version}-windows-installer.2.zip'
+archive = out / f'yosh-{version}-windows-installer.3.zip'
 with archive.open('rb') as release:
     sha = hashlib.sha256()
     for chunk in iter(lambda: release.read(1024 * 1024), b''):

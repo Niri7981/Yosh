@@ -44,7 +44,7 @@ For an upgrade, follow the [runtime handoff instructions](../architecture/mainne
 
 ## Install on Windows
 
-Open Windows PowerShell 5.1 or later on an x64 or ARM64 PC and run:
+Open Windows PowerShell 5.1 or PowerShell 7 on an x64 or ARM64 PC and run:
 
 ```powershell
 irm https://2049-web.vercel.app/win.ps1 | iex
@@ -78,7 +78,7 @@ python3 scripts/build-portable-windows.py --released-runtime-tgz yosh-portable-i
 python3 scripts/render-yosh-windows-bootstrap.py --output-dir build.noindex/published-windows
 ```
 
-The packager verifies the tarball and official Windows Node archives against pinned SHA-256 values. The released `yosh-0.2.23-portable.1-windows-installer.2.zip` has SHA-256 `79b6345ea4c2f2034d0012ee8ce75ffecbc6a439496c20bf62b365d563aca91c`.
+The packager verifies the tarball and official Windows Node archives against pinned SHA-256 values. The SHA-256 of `yosh-0.2.23-portable.1-windows-installer.3.zip` is `cb4db7e338cae633f263e4570c86ba3a5f9b90cf66a0a9d375e5c76301781da4`. Revision 3 lets a fresh PowerShell 7 installation download and verify Codex using the system's Windows PowerShell modules. To reproduce the earlier revision 2 ZIP, run the same commands from commit `45690ac5f130a65b8e388fab5713e0c1288c2c28`.
 
 ## Build from source
 

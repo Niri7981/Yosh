@@ -52,7 +52,7 @@ def runtime_files(released_tgz):
         return {f'package/{file.relative_to(package).as_posix()}': file.read_bytes()
                 for file in sorted(package.rglob('*')) if file.is_file()}
 
-    # Revision 2 changed the Windows installer around the already distributed runtime.
+    # Installer revisions can reuse the exact runtime already distributed to users.
     data = released_tgz.read_bytes()
     if hashlib.sha256(data).hexdigest() != '94aa9dd79369951f5df9e0f3b73e972a0fd10302c330bcf209dc1b22c235e5a1':
         raise ValueError('Expected the official Yosh portable.1 npm archive')
@@ -63,13 +63,13 @@ def runtime_files(released_tgz):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--released-runtime-tgz', type=Path, help='Reproduce installer.2 with the published portable.1 runtime')
+    parser.add_argument('--released-runtime-tgz', type=Path, help='Package the published portable.1 runtime')
     parser.add_argument('--output-dir', type=Path, default=OUT)
     args = parser.parse_args()
     files = runtime_files(args.released_runtime_tgz)
     version = json.loads(files['package/package.json'])['version']
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    path = args.output_dir / f'yosh-{version}-windows-installer.2.zip'
+    path = args.output_dir / f'yosh-{version}-windows-installer.3.zip'
     stage = path.with_suffix('.partial')
     def write(z, name, data):
         entry = zipfile.ZipInfo(name)

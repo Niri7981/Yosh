@@ -16,6 +16,9 @@ function run(command, args, env) {
 
 function install() {
   if (process.platform !== 'win32') throw new Error('This Yosh installer requires Windows.');
+  // Windows PowerShell 5.1 must discover its own modules when started by pwsh 7.
+  // This process also launches the Store lookup and handles installs with an existing Codex.
+  delete process.env.PSModulePath;
   let codex;
   try {
     codex = findCodex(process.platform, process.env.PATH || '');
