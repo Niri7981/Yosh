@@ -1,0 +1,97 @@
+name: Portable installer acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Install the candidate built from this ref or replay the official website
+        type: choice
+        default: candidate
+        options: [candidate, website]
+      release_tag:
+        description: Published GitHub release containing SHA256SUMS (website mode only)
+        type: string
+        default: installers-2026-12-03
+  pull_request:
+    paths:
+      - '.github/workflows/portable-installers.yml'
+      - 'scripts/*portable*'
+      - 'scripts/*yosh*windows*'
+      - 'scripts/*macos*website*'
+      - 'scripts/install-yosh*.sh'
+      - 'src/modules/**'
+      - 'standalone/portable-installer/**'
+      - 'tests/release/test_install_yosh.py'
+      - 'tests/release/test_macos_terminal_cli.py'
+      - 'tests/unit/portable-yosh-mcp.test.ts'
+      - 'tests/unit/windows-wallet.test.ts'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-installers-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.21.0
+      - name: Check the Mac installer on Apple Silicon
+        run: |
+          test "$(uname -m)" = arm64
+          python3 -m unittest discover -s tests/release -p 'test_install_yosh.py'
+          python3 -m unittest discover -s tests/release -p 'test_macos_terminal_cli.py'
+      - name: Build the installer from the checked-out source
+        run: |
+          npm ci --ignore-scripts
+          node scripts/build-portable-installer.mjs
+          python3 scripts/build-portable-windows.py
+          python3 scripts/render-yosh-windows-bootstrap.py
+          python3 standalone/portable-installer/tests/windows-archive.py
+          node_modules/.bin/vitest run tests/unit/portable-yosh-mcp.test.ts tests/unit/windows-wallet.test.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-installer
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          path: |
+            build.noindex/portable-installer/win.ps1
+            build.noindex/portable-installer/*-windows-installer.*.zip*
+
+  install:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+        entry: [zip, powershell]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.21.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: windows-installer
+          path: ${{ runner.temp }}/yosh-installer
+      - name: Install and verify on a fresh Windows user
+        run: node standalone/portable-installer/tests/windows-install.mjs ${{ matrix.entry }}
+        env:
+          YOSH_TEST_SOURCE: ${{ inputs.source || 'candidate' }}
+          YOSH_TEST_RELEASE: ${{ inputs.release_tag }}
+          CODEX_HOME: ${{ runner.temp }}/Yosh Codex
+          YOSH_PORTABLE_DATA_PARENT: ${{ runner.temp }}/Yosh Devnet
