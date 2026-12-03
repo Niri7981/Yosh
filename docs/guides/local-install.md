@@ -56,6 +56,16 @@ Open a new terminal and run `yosh --version`. The current Windows runtime report
 
 The three Windows MCP tools read this local account's spending status, list its purchases, and retrieve a saved result (`get_spending_status`, `list_account_purchases`, and `read_account_result`).
 
+### Install the portable Devnet runtime with npm
+
+If Node.js 24.5 or later, npm and Codex are already installed, run:
+
+```sh
+npx --yes https://2049-web.vercel.app/downloads/yosh.tgz
+```
+
+This installs the portable Devnet CLI and registers `yosh_portable` in Codex on Windows or Mac. It uses the local Node.js installation. On Mac, choose the Mac installer above for the full Apple Silicon preview.
+
 ### Reproduce the Windows installer
 
 For development, install the repository's locked npm dependencies, then run `node scripts/build-portable-installer.mjs`, `python3 scripts/build-portable-windows.py`, and `python3 scripts/render-yosh-windows-bootstrap.py`. This builds the MCP runtime from the current checkout. Output is under `build.noindex/portable-installer`.
