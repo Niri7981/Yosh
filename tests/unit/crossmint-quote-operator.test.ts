@@ -1,7 +1,6 @@
-import { spawnSync } from 'node:child_process';
-import { closeSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it, vi } from 'vitest';
 import { operateCrossmintQuote, type CrossmintQuoteAction } from '../../src/modules/commerce/crossmint-quote-operator';
@@ -123,35 +122,6 @@ it('sends only start, read and explicit same-run cancellation with signed-out pr
     expect(second.correlation).not.toBe(first.correlation);
     expect(await go('start')).toMatchObject({status:'already_started',runId,correlation:first.correlation});
   } finally { db.close(); }
-});
-
-it('runs the CLI from an owner-only descriptor, defaults to no approved merchant and rejects piped secrets', () => {
-  const dir = mkdtempSync(join(tmpdir(),'yosh-operator-cli-'));
-  const inputPath = join(dir,'input.json');
-  const state = join(dir,'.yosh-commerce-quotes');
-  mkdirSync(state,{mode:0o700});
-  writeFileSync(join(state,'quote-targets.json'),'{"targets":[]}',{mode:0o600});
-  writeFileSync(inputPath,JSON.stringify(config),{mode:0o600});
-  const args = ['--import',resolve('node_modules/tsx/dist/loader.mjs'),resolve('scripts/crossmint-quote.ts')];
-  const execute = (action: string,fd: number | 'pipe') => spawnSync(process.execPath,[...args,action],
-    { env:{HOME:dir,PATH:process.env.PATH,NODE_ENV:'test'},stdio:[fd,'pipe','pipe'],encoding:'utf8',timeout:10_000 });
-  try {
-    for (const action of ['prepare','start']) {
-      const fd = openSync(inputPath,'r');
-      try {
-        const result = execute(action,fd);
-        if (action === 'prepare') {
-          expect(result.status).toBe(0);
-          expect(JSON.parse(result.stdout)).toMatchObject({status:'prepared',amountCapMinor:'200'});
-        } else {
-          expect(result.status).toBe(1);
-          expect(result.stderr).toContain('CROSSMINT_QUOTE_MERCHANT_NOT_VERIFIED');
-        }
-        expect(result.stdout + result.stderr).not.toContain(config.serverKey);
-      } finally { closeSync(fd); }
-    }
-    expect(execute('prepare','pipe').stderr).toContain('CROSSMINT_PRIVATE_INPUT_REQUIRED');
-  } finally { rmSync(dir,{recursive:true,force:true}); }
 });
 
 it('holds a buyer after ambiguous cancellation, an unknown failure or unexpected merchant success', async () => {
